@@ -1,16 +1,17 @@
+import java.io.File;
 import java.util.Scanner;
 
-/** Command-line interface for the Ride-Sharing System. */
+// Command-line menu for the ride-sharing system
 public class Main {
     private static final Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) {
         RideSharingSystem system = new RideSharingSystem();
 
-        // Load the CSV files in the order required by the assignment.
-        System.out.println("Riders loaded: " + system.loadRidersFromCSV("riders_100.csv"));
-        System.out.println("Drivers loaded: " + system.loadDriversFromCSV("drivers_30.csv"));
-        System.out.println("Rides loaded: " + system.loadRidesFromCSV("rides_40.csv"));
+        // load riders, then drivers, then rides (rides need the other two)
+        System.out.println("Riders loaded: " + system.loadRidersFromCSV(dataFile("riders_100.csv")));
+        System.out.println("Drivers loaded: " + system.loadDriversFromCSV(dataFile("drivers_30.csv")));
+        System.out.println("Rides loaded: " + system.loadRidesFromCSV(dataFile("rides_40.csv")));
 
         int choice;
         do {
@@ -28,8 +29,9 @@ public class Main {
                         System.out.println("Rider not found.");
                     } else {
                         System.out.println(rider);
-                        System.out.println("Key comparisons: " + system.nbKeyCompRiderById(id));
                     }
+                    // show the comparisons even if the rider was not found
+                    System.out.println("Key comparisons: " + system.nbKeyCompRiderById(id));
                     break;
                 }
                 case 3:
@@ -77,6 +79,16 @@ public class Main {
         } while (choice != 0);
     }
 
+    // returns the CSV path, checks the data folder first
+    private static String dataFile(String name) {
+        File inData = new File("data", name);
+        if (inData.exists()) {
+            return inData.getPath();
+        }
+        return name;
+    }
+
+    // prints the menu options
     private static void printMenu() {
         System.out.println("1. List all riders");
         System.out.println("2. Search for a rider by ID and show key comparisons");
@@ -93,22 +105,35 @@ public class Main {
         System.out.println("0. Exit");
     }
 
+    // keeps asking until the user enters a whole number
     private static int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
             try {
-                return Integer.parseInt(input.nextLine().trim());
+                return Integer.parseInt(nextLine().trim());
             } catch (NumberFormatException e) {
                 System.out.println("Enter a valid integer.");
             }
         }
     }
 
+    // reads one line of text
     private static String readText(String prompt) {
         System.out.print(prompt);
-        return input.nextLine().trim();
+        return nextLine().trim();
     }
 
+    // reads a line, exits cleanly if the input has ended
+    private static String nextLine() {
+        if (!input.hasNextLine()) {
+            System.out.println();
+            System.out.println("No more input. Goodbye.");
+            System.exit(0);
+        }
+        return input.nextLine();
+    }
+
+    // keeps asking until a valid MM/DD/YYYY HH:MM is entered
     private static DateTime readDateTime(String prompt) {
         while (true) {
             try {
@@ -119,6 +144,7 @@ public class Main {
         }
     }
 
+    // keeps asking until a valid vehicle type is entered
     private static VehicleType readVehicleType() {
         while (true) {
             String value = readText("Vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ")
@@ -131,6 +157,7 @@ public class Main {
         }
     }
 
+    // prints a list one item per line, or "No results."
     private static <T> void printList(LinkedList<T> list) {
         if (list == null || list.empty()) {
             System.out.println("No results.");
@@ -146,6 +173,7 @@ public class Main {
         }
     }
 
+    // option 7
     private static void addRider(RideSharingSystem system) {
         try {
             Rider rider = new Rider(
@@ -161,6 +189,7 @@ public class Main {
         }
     }
 
+    // option 5: prints the person's schedule BST in time order
     private static void showSchedule(RideSharingSystem system) {
         String kind = readText("Rider or driver? (R/D): ");
         int id = readInt("ID: ");
@@ -182,6 +211,7 @@ public class Main {
         }
     }
 
+    // option 6: size, height and smallest possible height ceil(log2(n + 1))
     private static void showIndexStatistics(RideSharingSystem system) {
         for (IndexName index : IndexName.values()) {
             int size = system.indexSize(index);
@@ -193,6 +223,7 @@ public class Main {
         }
     }
 
+    // option 9
     private static void findAvailableDrivers(RideSharingSystem system) {
         VehicleType type = readVehicleType();
         DateTime start = readDateTime("Start");
@@ -205,6 +236,7 @@ public class Main {
         }
     }
 
+    // option 10: private or shared ride, prints the new ride ID
     private static void addRide(RideSharingSystem system) {
         String kind = readText("Ride type (PRIVATE/SHARED): ").toUpperCase();
         String pickup = readText("Pickup location: ");
@@ -242,4 +274,5 @@ public class Main {
         }
     }
 }
+
 
