@@ -1,30 +1,22 @@
-/*
-  A carpool ride that can carry several riders. The participants are stored
-  in a BST keyed by rider ID, so each rider appears at most once and
-  add / remove / lookup cost O(h).
- */
+// Ride with several riders, participants are kept in a BST by rider ID
 public class SharedRide extends Ride implements ISharedRide {
 
     private final IBST<Integer, IRider> participants;
 
-    /*
-      Creates a shared ride with no participants yet; add them with addParticipant.
-
-      throws IllegalArgumentException if the common ride fields are invalid (see Ride)
-     */
+    // starts with no participants, use addParticipant
     public SharedRide(int rideId, String pickupLocation, String dropoffLocation,
                       ITimeSlot timeSlot, IDriver driver) throws IllegalArgumentException {
         super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
         participants = new BST<Integer, IRider>();
     }
 
-    /* Returns the participants sorted by rider ID (a new list; changing it does not affect the ride). */
+    // participants sorted by rider ID
     @Override
     public LinkedList<IRider> getParticipants() {
         return participants.inOrder();
     }
 
-    /* Adds a rider; returns false if the rider is null or already on the ride. */
+    // false if null or already on the ride
     @Override
     public boolean addParticipant(IRider rider) {
         if (rider == null) {
@@ -33,7 +25,7 @@ public class SharedRide extends Ride implements ISharedRide {
         return participants.insert(rider.getId(), rider);
     }
 
-    /* Removes the participant with the given ID; returns false if there is none. */
+    // false if the rider is not on the ride
     @Override
     public boolean removeParticipantById(int riderId) {
         return participants.removeKey(riderId);
@@ -44,7 +36,7 @@ public class SharedRide extends Ride implements ISharedRide {
         return participants.empty();
     }
 
-    /* True if a rider with this ID is on the ride. */
+    // true if the rider is on the ride
     @Override
     public boolean hasRider(int riderId) {
         return participants.findKey(riderId);
@@ -55,7 +47,7 @@ public class SharedRide extends Ride implements ISharedRide {
         return "SHARED";
     }
 
-    /* Lists the participants as "Riders: name (ID x), name (ID y), ...". */
+    // "Riders: name (ID x), name (ID y), ..."
     @Override
     protected String describeRiders() {
         StringBuilder sb = new StringBuilder("Riders: ");
