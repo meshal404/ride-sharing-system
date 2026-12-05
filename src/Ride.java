@@ -1,11 +1,4 @@
-/*
-  Abstract base class for every ride. It holds the attributes shared by
-  private and shared rides and cannot be instantiated directly.
-  A ride is immutable: every field is final and is set only in the
-  constructor, so there are no setters. The ride ID is assigned by the
-  RideSharingSystem and passed to the constructor.
-  Rides are compared by ride ID.
- */
+// Abstract ride, holds the common fields (rides are immutable)
 public abstract class Ride implements IRide {
 
     private final int rideId;
@@ -14,12 +7,7 @@ public abstract class Ride implements IRide {
     private final ITimeSlot timeSlot;
     private final IDriver driver;
 
-    /*
-      Creates a ride.
-
-      throws IllegalArgumentException if a location is null or empty,
-                or if the time slot or the driver is null
-     */
+    // throws IllegalArgumentException if a field is empty or null
     protected Ride(int rideId, String pickupLocation, String dropoffLocation,
                    ITimeSlot timeSlot, IDriver driver) throws IllegalArgumentException {
         if (pickupLocation == null || pickupLocation.trim().isEmpty()) {
@@ -66,23 +54,23 @@ public abstract class Ride implements IRide {
         return driver;
     }
 
-    /* Returns true if the rider takes part in this ride (implemented by the subclasses). */
+    // done in PrivateRide and SharedRide
     @Override
     public abstract boolean hasRider(int riderId);
 
-    /* Returns "PRIVATE" or "SHARED". */
+    // "PRIVATE" or "SHARED"
     protected abstract String getRideType();
 
-    /* Returns a description of the rider(s) on this ride, used by toString. */
+    // rider(s) text used in toString
     protected abstract String describeRiders();
 
-    /* Orders rides by ride ID. */
+    // compare by ride ID
     @Override
     public int compareTo(IRide other) {
         return Integer.compare(rideId, other.getRideId());
     }
 
-    /* Two rides are equal when they have the same ride ID. */
+    // same ride ID means same ride
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
