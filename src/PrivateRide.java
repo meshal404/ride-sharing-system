@@ -1,14 +1,9 @@
-/* A ride with exactly one rider. Immutable: the rider is set only in the constructor. */
+// Ride with exactly one rider
 public class PrivateRide extends Ride implements IPrivateRide {
 
     private final IRider rider;
 
-    /*
-      Creates a private ride for one rider.
-
-      throws IllegalArgumentException if the rider is null or the
-                common ride fields are invalid (see Ride)
-     */
+    // throws IllegalArgumentException if the rider is null
     public PrivateRide(int rideId, String pickupLocation, String dropoffLocation,
                        ITimeSlot timeSlot, IRider rider, IDriver driver) throws IllegalArgumentException {
         super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
@@ -23,7 +18,7 @@ public class PrivateRide extends Ride implements IPrivateRide {
         return rider;
     }
 
-    /* True if the given ID is the ID of this ride's rider. */
+    // true if this is the ride's rider
     @Override
     public boolean hasRider(int riderId) {
         return rider.getId() == riderId;
